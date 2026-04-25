@@ -1,4 +1,4 @@
-# swdc_in
+# scin
 
 A new Flutter application.
 
