@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:swdc_in/pages/mthome.dart';
@@ -6,7 +7,18 @@ import 'package:swdc_in/pages/restroom.dart';
 import 'package:swdc_in/pages/carparking.dart';
 import 'package:swdc_in/pages/appabout.dart';
 
-void main() => runApp(MyApp());
+void main() {
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.dumpErrorToConsole(details);
+  };
+
+  runZonedGuarded(() {
+    runApp(MyApp());
+  }, (error, stackTrace) {
+    print('Unhandled error: $error');
+    print('Stack trace: $stackTrace');
+  });
+}
 
 class MyApp extends StatelessWidget {
 
