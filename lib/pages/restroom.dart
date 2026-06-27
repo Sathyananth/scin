@@ -32,10 +32,6 @@ class _HomePageState extends State<RestRoomRoute> {
     //_checkEmailVerification();
 
 
-    _database.reference().child("rr").once().then((DataSnapshot snapshot) {
-      print('Data : ${snapshot.value}');
-    });
-
     _todoList = new List();
     _todoQuery = _database
         .reference().child("rr");
