@@ -1,20 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'package:swdc_in/shared/simple_page.dart';
+
 class AppAboutRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("About"),
-      ),
-      body: Center(
-        child: RaisedButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          child: Text('Go back!'),
-        ),
-      ),
-    );
+    return SimplePage(title: "About");
   }
 }

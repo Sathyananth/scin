@@ -1,21 +1,9 @@
 import 'package:firebase_database/firebase_database.dart';
 
-class Room {
-  String key;
-  String name;
-  String status;
+import 'package:swdc_in/models/base_item.dart';
 
-  Room(this.name, this.status);
+class Room extends BaseItem {
+  Room(String name, String status) : super(name, status);
 
-  Room.fromSnapshot(DataSnapshot snapshot) :
-        key = snapshot.key,
-        name = snapshot.value["name"],
-        status = snapshot.value["status"];
-
-  toJson() {
-    return {
-      "name": name,
-      "status": status,
-    };
-  }
+  Room.fromSnapshot(DataSnapshot snapshot) : super.fromSnapshot(snapshot);
 }
