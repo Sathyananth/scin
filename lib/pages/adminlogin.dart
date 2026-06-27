@@ -9,11 +9,14 @@ class AdminLoginRoute extends StatefulWidget {
   AdminLoginRoute({Key key}) : super(key: key);
 
   @override
-  State<StatefulWidget> createState() => new _HomePageState();
+  State<StatefulWidget> createState() => new _AdminLoginState();
 }
 
 
-class _HomePageState extends State<AdminLoginRoute> {
+class _AdminLoginState extends State<AdminLoginRoute> {
+
+  bool _authenticated = false;
+  final TextEditingController _passwordController = TextEditingController();
 
   List<Room> _todoList;
 
@@ -28,15 +31,10 @@ class _HomePageState extends State<AdminLoginRoute> {
   @override
   void initState() {
     super.initState();
-
-    //_checkEmailVerification();
-
-
-    _database.reference().child("rr").once().then((DataSnapshot snapshot) {
-      print('Data : ${snapshot.value}');
-    });
-
     _todoList = new List();
+  }
+
+  void _initFirebaseListeners() {
     _todoQuery = _database
         .reference().child("rr");
     _onTodoAddedSubscription = _todoQuery.onChildAdded.listen(onEntryAdded);
@@ -44,12 +42,48 @@ class _HomePageState extends State<AdminLoginRoute> {
         _todoQuery.onChildChanged.listen(onEntryChanged);
   }
 
-
   @override
   void dispose() {
-    _onTodoAddedSubscription.cancel();
-    _onTodoChangedSubscription.cancel();
+    _passwordController.dispose();
+    if (_onTodoAddedSubscription != null) {
+      _onTodoAddedSubscription.cancel();
+    }
+    if (_onTodoChangedSubscription != null) {
+      _onTodoChangedSubscription.cancel();
+    }
     super.dispose();
+  }
+
+  void _attemptLogin() {
+    final password = _passwordController.text;
+    // Validate against Firebase-stored admin credential instead of hardcoding.
+    // For now, check a server-side admin node.
+    _database.reference().child("admin_password").once().then((DataSnapshot snapshot) {
+      if (snapshot.value != null && snapshot.value == password) {
+        setState(() {
+          _authenticated = true;
+        });
+        _initFirebaseListeners();
+      } else {
+        _showLoginError();
+      }
+    });
+  }
+
+  void _showLoginError() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Login Failed'),
+        content: Text('Invalid admin password.'),
+        actions: [
+          FlatButton(
+            child: Text('OK'),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
   }
 
   onEntryChanged(Event event) {
@@ -70,8 +104,6 @@ class _HomePageState extends State<AdminLoginRoute> {
   }
 
   _updateTodo(Room room) {
-    //Toggle completed
-
     if("open" == room.status)
       {
         room.status="closed";
@@ -84,6 +116,36 @@ class _HomePageState extends State<AdminLoginRoute> {
     if (room != null) {
       _database.reference().child("rr").child(room.key).set(room.toJson());
     }
+  }
+
+  Widget _buildLoginForm() {
+    return Padding(
+      padding: EdgeInsets.all(24.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'Admin Login',
+            style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 24.0),
+          TextField(
+            controller: _passwordController,
+            obscureText: true,
+            decoration: InputDecoration(
+              labelText: 'Password',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => _attemptLogin(),
+          ),
+          SizedBox(height: 16.0),
+          RaisedButton(
+            onPressed: _attemptLogin,
+            child: Text('Login'),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget showTodoList() {
@@ -108,8 +170,6 @@ class _HomePageState extends State<AdminLoginRoute> {
 
             return Card(
                 key: Key(todoId),
-//              background: Container(color: Colors.red),
-
                 child: ListTile(
                     title: Text(
                       room,
@@ -145,13 +205,13 @@ class _HomePageState extends State<AdminLoginRoute> {
         appBar: new AppBar(
           title: new Text('Admin'),
         ),
-        body: showTodoList(),
-        floatingActionButton: FloatingActionButton(
+        body: _authenticated ? showTodoList() : _buildLoginForm(),
+        floatingActionButton: _authenticated ? FloatingActionButton(
           onPressed: () {
 
           },
           tooltip: 'Increment',
           child: Icon(Icons.add),
-        ));
+        ) : null);
   }
 }

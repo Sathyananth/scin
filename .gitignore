@@ -57,3 +57,7 @@ doc/api/
 *.js_
 *.js.deps
 *.js.map
+
+# Firebase config (contains API keys — use google-services.json.example as template)
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
