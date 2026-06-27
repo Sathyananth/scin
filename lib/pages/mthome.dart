@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 
+import 'package:swdc_in/shared/app_drawer.dart';
+
 class MyHomePage extends StatelessWidget {
 
   final String title;
+
+  static const List<DrawerMenuItem> _menuItems = [
+    DrawerMenuItem(title: 'Admin', route: '/admin'),
+    DrawerMenuItem(title: 'Rest Room', route: '/restroom'),
+    DrawerMenuItem(title: 'Car Parking', route: '/carparking'),
+    DrawerMenuItem(title: 'About', route: '/about'),
+  ];
 
   MyHomePage({Key key, this.title}) : super(key: key);
 
@@ -11,45 +20,7 @@ class MyHomePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(title ?? 'SWDC-IN')),
       body: Center(child: Text('Welcome!')),
-      drawer: Drawer(
-
-        child: ListView(
-
-          padding: EdgeInsets.zero,
-          children: <Widget>[
-            DrawerHeader(
-              child: Text('Menu'),
-              decoration: BoxDecoration(
-                color: Colors.green,
-              ),
-            ),
-            ListTile(
-              title: Text('Admin'),
-              onTap: () {
-                Navigator.pushNamed(context, '/admin');
-              },
-            ),
-            ListTile(
-              title: Text('Rest Room'),
-              onTap: () {
-                Navigator.pushNamed(context, '/restroom');
-              },
-            ),
-            ListTile(
-              title: Text('Car Parking'),
-              onTap: () {
-                Navigator.pushNamed(context, '/carparking');
-              },
-            ),
-            ListTile(
-              title: Text('About'),
-              onTap: () {
-                Navigator.pushNamed(context, '/about');
-              },
-            ),
-          ],
-        ),
-      ),
+      drawer: AppDrawer(menuItems: _menuItems),
     );
   }
 }
