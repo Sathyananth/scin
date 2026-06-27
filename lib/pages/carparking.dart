@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class CarParkingRoute extends StatelessWidget {
+  const CarParkingRoute({Key? key}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -8,7 +10,7 @@ class CarParkingRoute extends StatelessWidget {
         title: Text("Car Parking"),
       ),
       body: Center(
-        child: RaisedButton(
+        child: ElevatedButton(
           onPressed: () {
             Navigator.pop(context);
           },

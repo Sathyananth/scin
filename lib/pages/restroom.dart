@@ -6,39 +6,34 @@ import 'package:swdc_in/models/room.dart';
 
 class RestRoomRoute extends StatefulWidget {
 
-  RestRoomRoute({Key key}) : super(key: key);
+  const RestRoomRoute({Key? key}) : super(key: key);
 
   @override
-  State<StatefulWidget> createState() => new _HomePageState();
+  State<StatefulWidget> createState() => _HomePageState();
 }
 
 
 class _HomePageState extends State<RestRoomRoute> {
 
-  List<Room> _todoList;
+  List<Room> _todoList = [];
 
   final FirebaseDatabase _database = FirebaseDatabase.instance;
 
-  StreamSubscription<Event> _onTodoAddedSubscription;
+  late StreamSubscription<DatabaseEvent> _onTodoAddedSubscription;
 
-  StreamSubscription<Event> _onTodoChangedSubscription;
+  late StreamSubscription<DatabaseEvent> _onTodoChangedSubscription;
 
-  Query _todoQuery;
+  late Query _todoQuery;
 
   @override
   void initState() {
     super.initState();
 
-    //_checkEmailVerification();
-
-
-    _database.reference().child("rr").once().then((DataSnapshot snapshot) {
-      print('Data : ${snapshot.value}');
+    _database.ref("rr").once().then((DatabaseEvent event) {
+      print('Data : ${event.snapshot.value}');
     });
 
-    _todoList = new List();
-    _todoQuery = _database
-        .reference().child("rr");
+    _todoQuery = _database.ref("rr");
     _onTodoAddedSubscription = _todoQuery.onChildAdded.listen(onEntryAdded);
     _onTodoChangedSubscription =
         _todoQuery.onChildChanged.listen(onEntryChanged);
@@ -52,7 +47,7 @@ class _HomePageState extends State<RestRoomRoute> {
     super.dispose();
   }
 
-  onEntryChanged(Event event) {
+  onEntryChanged(DatabaseEvent event) {
     var oldEntry = _todoList.singleWhere((entry) {
       return entry.key == event.snapshot.key;
     });
@@ -63,7 +58,7 @@ class _HomePageState extends State<RestRoomRoute> {
     });
   }
 
-  onEntryAdded(Event event) {
+  onEntryAdded(DatabaseEvent event) {
     setState(() {
       _todoList.add(Room.fromSnapshot(event.snapshot));
     });
@@ -71,7 +66,7 @@ class _HomePageState extends State<RestRoomRoute> {
 
 
   Widget showTodoList() {
-    if (_todoList.length > 0) {
+    if (_todoList.isNotEmpty) {
       return ListView.builder(
           shrinkWrap: true,
           itemCount: _todoList.length,
@@ -82,8 +77,6 @@ class _HomePageState extends State<RestRoomRoute> {
 
             return Card(
               key: Key(todoId),
-//              background: Container(color: Colors.red),
-
               child: ListTile(
                 title: Text(
                   room,
@@ -92,32 +85,29 @@ class _HomePageState extends State<RestRoomRoute> {
                 trailing: Text(
                   status,
                   style: TextStyle(fontSize: 20.0),
-                    )
-                        ,
+                ),
               ),
             );
           });
     } else {
       return Center(
           child: Text(
-            "Welcome. Your list is empty",
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12.0),
-          ));
+        "Welcome. Your list is empty",
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 12.0),
+      ));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return new Scaffold(
-        appBar: new AppBar(
-          title: new Text('Rest Room'),
+    return Scaffold(
+        appBar: AppBar(
+          title: Text('Rest Room'),
         ),
         body: showTodoList(),
         floatingActionButton: FloatingActionButton(
-          onPressed: () {
-
-          },
+          onPressed: () {},
           tooltip: 'Increment',
           child: Icon(Icons.add),
         ));

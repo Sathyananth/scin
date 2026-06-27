@@ -10,7 +10,7 @@ void main() => runApp(MyApp());
 
 class MyApp extends StatelessWidget {
 
-  final appTitle = 'SWDC-IN';
+  const MyApp({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +18,7 @@ class MyApp extends StatelessWidget {
       title: 'SWDC-IN',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        primarySwatch: Colors.blue,
+        colorSchemeSeed: Colors.blue,
       ),
 
       initialRoute: '/',
@@ -29,7 +29,6 @@ class MyApp extends StatelessWidget {
         '/carparking': (context) => CarParkingRoute(),
         '/about': (context) => AppAboutRoute(),
       },
-//      home: MyHomePage(title: appTitle),
     );
   }
 }
