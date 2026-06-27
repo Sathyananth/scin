@@ -1,0 +1,1 @@
+// Firebase utility functions placeholder

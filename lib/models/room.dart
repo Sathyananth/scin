@@ -5,14 +5,14 @@ class Room {
   String name;
   String status;
 
-  Room(this.name, this.status);
+  Room(this.name, this.status, {this.key = ''});
 
-  Room.fromSnapshot(DataSnapshot snapshot) :
-        key = snapshot.key,
-        name = snapshot.value["name"],
-        status = snapshot.value["status"];
+  Room.fromSnapshot(DataSnapshot snapshot)
+      : key = snapshot.key ?? '',
+        name = (snapshot.value as Map?)?["name"] ?? '',
+        status = (snapshot.value as Map?)?["status"] ?? '';
 
-  toJson() {
+  Map<String, dynamic> toJson() {
     return {
       "name": name,
       "status": status,

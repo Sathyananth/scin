@@ -6,39 +6,34 @@ import 'package:swdc_in/models/room.dart';
 
 class AdminLoginRoute extends StatefulWidget {
 
-  AdminLoginRoute({Key key}) : super(key: key);
+  const AdminLoginRoute({Key? key}) : super(key: key);
 
   @override
-  State<StatefulWidget> createState() => new _HomePageState();
+  State<StatefulWidget> createState() => _HomePageState();
 }
 
 
 class _HomePageState extends State<AdminLoginRoute> {
 
-  List<Room> _todoList;
+  List<Room> _todoList = [];
 
   final FirebaseDatabase _database = FirebaseDatabase.instance;
 
-  StreamSubscription<Event> _onTodoAddedSubscription;
+  late StreamSubscription<DatabaseEvent> _onTodoAddedSubscription;
 
-  StreamSubscription<Event> _onTodoChangedSubscription;
+  late StreamSubscription<DatabaseEvent> _onTodoChangedSubscription;
 
-  Query _todoQuery;
+  late Query _todoQuery;
 
   @override
   void initState() {
     super.initState();
 
-    //_checkEmailVerification();
-
-
-    _database.reference().child("rr").once().then((DataSnapshot snapshot) {
-      print('Data : ${snapshot.value}');
+    _database.ref("rr").once().then((DatabaseEvent event) {
+      print('Data : ${event.snapshot.value}');
     });
 
-    _todoList = new List();
-    _todoQuery = _database
-        .reference().child("rr");
+    _todoQuery = _database.ref("rr");
     _onTodoAddedSubscription = _todoQuery.onChildAdded.listen(onEntryAdded);
     _onTodoChangedSubscription =
         _todoQuery.onChildChanged.listen(onEntryChanged);
@@ -52,7 +47,7 @@ class _HomePageState extends State<AdminLoginRoute> {
     super.dispose();
   }
 
-  onEntryChanged(Event event) {
+  onEntryChanged(DatabaseEvent event) {
     var oldEntry = _todoList.singleWhere((entry) {
       return entry.key == event.snapshot.key;
     });
@@ -63,31 +58,24 @@ class _HomePageState extends State<AdminLoginRoute> {
     });
   }
 
-  onEntryAdded(Event event) {
+  onEntryAdded(DatabaseEvent event) {
     setState(() {
       _todoList.add(Room.fromSnapshot(event.snapshot));
     });
   }
 
   _updateTodo(Room room) {
-    //Toggle completed
-
-    if("open" == room.status)
-      {
-        room.status="closed";
-      }
-    else
-      {
-        room.status="open";
-      }
-
-    if (room != null) {
-      _database.reference().child("rr").child(room.key).set(room.toJson());
+    if ("open" == room.status) {
+      room.status = "closed";
+    } else {
+      room.status = "open";
     }
+
+    _database.ref("rr").child(room.key).set(room.toJson());
   }
 
   Widget showTodoList() {
-    if (_todoList.length > 0) {
+    if (_todoList.isNotEmpty) {
       return ListView.builder(
           shrinkWrap: true,
           itemCount: _todoList.length,
@@ -96,20 +84,10 @@ class _HomePageState extends State<AdminLoginRoute> {
             String room = _todoList[index].name;
             String statusString = _todoList[index].status;
 
-            bool status = false;
-
-            if ("open" == statusString) {
-              status = true;
-            }
-            else
-              {
-                status = false;
-              }
+            bool status = ("open" == statusString);
 
             return Card(
                 key: Key(todoId),
-//              background: Container(color: Colors.red),
-
                 child: ListTile(
                     title: Text(
                       room,
@@ -117,39 +95,31 @@ class _HomePageState extends State<AdminLoginRoute> {
                     ),
                     trailing: Switch(
                         value: status,
-                        onChanged: (value)
-                        {
-                          status  = value;
+                        onChanged: (value) {
                           _updateTodo(_todoList[index]);
                         },
-                        activeColor: Colors.blue,
-                        activeTrackColor: Colors.green
-                    )
-                )
-            );
-          }
-            );
+                        activeThumbColor: Colors.blue,
+                        activeTrackColor: Colors.green)));
+          });
     } else {
       return Center(
           child: Text(
-            "Welcome. Your list is empty",
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 30.0),
-          ));
+        "Welcome. Your list is empty",
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 30.0),
+      ));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return new Scaffold(
-        appBar: new AppBar(
-          title: new Text('Admin'),
+    return Scaffold(
+        appBar: AppBar(
+          title: Text('Admin'),
         ),
         body: showTodoList(),
         floatingActionButton: FloatingActionButton(
-          onPressed: () {
-
-          },
+          onPressed: () {},
           tooltip: 'Increment',
           child: Icon(Icons.add),
         ));

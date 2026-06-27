@@ -5,14 +5,14 @@ class CarParking {
   String name;
   String status;
 
-  CarParking(this.name, this.status);
+  CarParking(this.name, this.status, {this.key = ''});
 
-  CarParking.fromSnapshot(DataSnapshot snapshot) :
-        key = snapshot.key,
-        name = snapshot.value["name"],
-        status = snapshot.value["status"];
+  CarParking.fromSnapshot(DataSnapshot snapshot)
+      : key = snapshot.key ?? '',
+        name = (snapshot.value as Map?)?["name"] ?? '',
+        status = (snapshot.value as Map?)?["status"] ?? '';
 
-  toJson() {
+  Map<String, dynamic> toJson() {
     return {
       "name": name,
       "status": status,
